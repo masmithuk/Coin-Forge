@@ -13,10 +13,12 @@ local function amount(value, count)
   return text
 end
 
---- @param deps { info(itemID) -> PriceDB info, options(itemID), best(itemID) }
+--- @param deps { info(itemID) -> PriceDB info, options(itemID), best(itemID),
+---   crate(itemID) -> App:crateFill result (optional) }
 --- @return list of { left, right }
 function Tooltip.itemLines(itemID, count, deps)
   local lines = {}
+  Tooltip.crateLines(lines, deps.crate and deps.crate(itemID))
   local info = deps.info(itemID)
   if info then
     lines[#lines + 1] = { "AH value", amount(info.value, count) }
@@ -63,6 +65,30 @@ function Tooltip.refineLines(lines, result, nameOf)
       end
     end
     lines[#lines + 1] = { left, right, color }
+  end
+end
+
+local function bundleCost(b)
+  if not b.cost then return "no price yet" end
+  return (b.estimate and "~" or "") .. ns.Money.short(b.cost)
+end
+
+--- Appends the cheapest way to fill a Waylaid Crate (see App:crateFill), its
+--- cost per Merchant's Favor, and every bundle's cost, cheapest first. Costs
+--- marked ~ are estimates: too few were listed in the last scan.
+function Tooltip.crateLines(lines, fill)
+  if not fill then return end
+  local best = fill.cheapest
+  if not best then
+    lines[#lines + 1] = { "Cheapest fill", "scan the AH first", UNKNOWN }
+    return
+  end
+  lines[#lines + 1] = { ("Cheapest fill: %d %s"):format(best.qty, best.name), bundleCost(best), BETTER }
+  if fill.crate.favor then
+    lines[#lines + 1] = { "Merchant's Favor", ("%d (%s each)"):format(fill.crate.favor, ns.Money.short(best.perFavor)) }
+  end
+  for _, b in ipairs(fill.bundles) do
+    lines[#lines + 1] = { ("  %d %s"):format(b.qty, b.name), bundleCost(b), b == best and BETTER or nil }
   end
 end
 

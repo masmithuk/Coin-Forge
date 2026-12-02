@@ -15,6 +15,7 @@ and searches, then points out money wherever you are: at the auctioneer, at vend
 - **Profitable mobs:** a coin over nameplates of mobs worth farming, learned from your own loot.
 - **Vendors:** items worth more on the AH glow green in the merchant window.
 - **Tooltips:** AH value, vendor price, disenchant estimate (for enchanters) and the best thing to do.
+- **Waylaid Crates:** the cheapest bundle to fill each crate, and its cost per Merchant's Favor.
 - **Home screen and minimap button** that explain everything in game.
 
 Coin Forge never buys, posts or clicks for you: every action goes through Blizzard's own UI and your clicks.

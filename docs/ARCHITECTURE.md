@@ -51,6 +51,7 @@ tested without the game, and the parts that touch the game stay small.
 | `Opportunities` | Deal finders over current listings (see below) |
 | `SellPricing` | Suggested posting price: own listings, bait, price wars, undercut, vendor check |
 | `VendorAnalysis` | Which merchant items are worth more on the AH |
+| `WaylaidCrates` | Cheapest bundle to fill each Waylaid Crate (from `Data/WaylaidCrates`), crates ranked by cost per Merchant's Favor |
 | `Session` | Gold per hour |
 | `Commands` | `/cforge` parsing and routing |
 | `PanelModel`, `HomeModel` | Text and filtering for the UI, kept testable |

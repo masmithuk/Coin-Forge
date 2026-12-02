@@ -50,6 +50,7 @@ local function printHelp()
   p("  /cforge config - list settings, /cforge config <name> <value> to change one")
   p("  /cforge history - how the suggestions you acted on turned out")
   p("  /cforge bags - what the Sell tab finds in each bag")
+  p("  /cforge crates [all] - cheapest Waylaid Crates to fill for Merchant's Favor (all = every level)")
   p("  /cforge ah reset - put the auction house window back where Blizzard places it")
   p("  /cforge history clear [days] - clear finished rounds (older than [days]); totals are kept")
 end
@@ -105,6 +106,23 @@ local function history(args)
   if advice then p(ns.HomeModel.tidyText(advice) .. " Type /cforge history clear 30.") end
 end
 
+local CRATES_SHOWN = 10
+
+local function printCrates(args)
+  local p = ns.Api.print
+  local all = args[1] == "all"
+  local level = not all and UnitLevel and UnitLevel("player") or nil
+  local rows = app:crateRanking({ level = level })
+  if #rows == 0 then return p("No crate bundles priced yet: scan the auction house first.") end
+  p(("Cheapest Merchant's Favor%s (hover a crate for every bundle):"):format(
+    level and (" at level %d"):format(level) or ""))
+  for i = 1, math.min(CRATES_SHOWN, #rows) do
+    local r, b = rows[i], rows[i].cheapest
+    p(("%d. %s: %d %s for %s%s, %s per Favor"):format(i, r.crate.name, b.qty, b.name,
+      b.estimate and "~" or "", ns.Money.short(b.cost), ns.Money.short(b.perFavor)))
+  end
+end
+
 local function setupCommands()
   local router = ns.Commands.new({
     [""] = function() home:Toggle() end,
@@ -112,6 +130,7 @@ local function setupCommands()
     config = printConfig,
     mobs = printMobs,
     history = history,
+    crates = printCrates,
     ah = function(args)
       if args[1] ~= "reset" then return ns.Api.print("Drag the auction house window or the Coin Forge panel"
         .. " to move them. /cforge ah reset puts the window back where Blizzard places it.") end
@@ -194,6 +213,7 @@ local function start()
       best = function(id) return app:appraisal():best(id) end,
       disenchant = function(id) return app:disenchantEstimate(id) end,
       refining = function(id) return app:refining(id) end,
+      crate = function(id) return app:crateFill(id) end,
       nameOf = ns.ItemInfo.name,
     },
     unit = {

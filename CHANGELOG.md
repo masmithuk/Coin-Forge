@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 (2026-12-02)
+
+- **Waylaid Crates.** Hover a crate (for example *Waylaid Crate: Apprentice Herbs*) to see the cheapest
+  bundle to fill it, what that costs per Merchant's Favor, and every other bundle's cost, cheapest first.
+  For example: "Cheapest fill: 10 Earthroot 4s", then 20 Silverleaf, 20 Peacebloom and so on.
+  - Costs come from your last scan of the auction house you're at: buying the bundle through the cheapest
+    listings, not just the lowest price times the amount. When too few were listed, the cost is estimated
+    from the item's price and marked with `~`.
+  - Covers all 30 crates: ore, ingots, herbs, parts, textiles, fabrics and curiosities, from Apprentice
+    to Artisan.
+- New `/cforge crates` command lists the crates your level can fill with the cheapest Merchant's Favor
+  first. `/cforge crates all` includes every level.
+
 ## 0.7.3 (2026-11-24)
 
 - Fixed: hovering some mobs in dungeons (e.g. the goblins in the Deadmines) could cause an endless loop of

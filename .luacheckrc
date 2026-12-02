@@ -20,7 +20,7 @@ read_globals = {
   "C_AuctionHouse", "C_Timer", "C_NamePlate", "C_Item", "C_TradeSkillUI", "C_Map", "C_MerchantFrame", "C_Container", "C_SkillInfo",
   "TooltipDataProcessor", "Enum", "GameTooltip", "CreateFrame", "UIParent", "hooksecurefunc",
   "GetItemInfo", "GetItemInfoInstant", "GetRealmName", "UnitFactionGroup", "GetSubZoneText", "GetZoneText",
-  "UnitGUID", "UnitName", "UnitIsPlayer", "UnitIsDead", "UnitCanAttack", "GetTime", "time", "date",
+  "UnitGUID", "UnitName", "UnitLevel", "UnitIsPlayer", "UnitIsDead", "UnitCanAttack", "GetTime", "time", "date",
   "GetNumLootItems", "GetLootSlotLink", "GetLootSlotType", "GetLootSourceInfo", "GetLootSlotInfo", "C_Spell", "GetSpellInfo", "BuyMerchantItem", "BuybackItem", "InCombatLockdown", "GetBuybackItemInfo",
   "GetBuybackItemLink", "GetInboxHeaderInfo", "GetInboxInvoiceInfo", "GetInboxNumItems", "GetNumBuybackItems",
   "GetNumSkillLines", "GetSkillLineInfo", "GetProfessions", "GetProfessionInfo",

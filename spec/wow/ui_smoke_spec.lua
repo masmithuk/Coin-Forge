@@ -117,6 +117,17 @@ describe("UI smoke test", function()
     assert.matches("Usage", printed[#printed])
   end)
 
+  it("lists the cheapest Waylaid Crates to fill", function()
+    local printed = {}
+    _G.DEFAULT_CHAT_FRAME.AddMessage = function(_, msg) printed[#printed + 1] = msg end
+    _G.SlashCmdList.COINFORGE("crates all")
+    assert.matches("scan the auction house first", printed[#printed])
+    local key = ns.app:market()
+    ns.app.prices:recordItem(key, 4231, { { price = 150, count = 4 } }) -- Cured Light Hide
+    _G.SlashCmdList.COINFORGE("crates all")
+    assert.matches("1%. Apprentice Fabrics: 2 Cured Light Hide for ~3s, 30c per Favor", printed[#printed])
+  end)
+
   it("lets you drag the auction house and puts it back there next time", function()
     local ah = _G.AuctionHouseFrame
     ah.GetPoint = function() return "TOPLEFT", _G.UIParent, "BOTTOMLEFT", 80, 650 end

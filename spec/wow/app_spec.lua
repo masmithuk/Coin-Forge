@@ -437,6 +437,45 @@ describe("App", function()
     end)
   end)
 
+  describe("waylaid crates", function()
+    local CRATE, PEACEBLOOM, EARTHROOT = 248600, 2447, 2449
+    before_each(function()
+      items[CRATE] = { "Waylaid Crate: Apprentice Herbs", nil, 1, 1, 10, "Misc", "Other", 5, "", 1, 0, 15 }
+    end)
+
+    it("prices each bundle by buying it from the scanned listings, cheapest first", function()
+      scan({
+        { itemID = PEACEBLOOM, count = 20, buyout = 20 * 30 },
+        { itemID = EARTHROOT, count = 5, buyout = 5 * 20 },
+        { itemID = EARTHROOT, count = 20, buyout = 20 * 60 },
+      })
+      local r = app:crateFill(CRATE)
+      assert.equal("Apprentice Herbs", r.crate.name)
+      assert.equal(EARTHROOT, r.cheapest.itemID)
+      assert.equal(5 * 20 + 5 * 60, r.cheapest.cost) -- walks past the first 5
+      assert.is_nil(r.cheapest.estimate)
+      assert.equal(600, r.bundles[2].cost)            -- 20 Peacebloom
+    end)
+
+    it("estimates from the market value when too few are listed", function()
+      scan({ { itemID = EARTHROOT, count = 3, buyout = 3 * 50 } })
+      local r = app:crateFill(CRATE)
+      assert.equal(500, r.cheapest.cost)
+      assert.is_true(r.cheapest.estimate)
+    end)
+
+    it("returns nil for items that aren't crates", function()
+      assert.is_nil(app:crateFill(4306))
+    end)
+
+    it("ranks every crate by cost per Favor", function()
+      scan({ { itemID = EARTHROOT, count = 20, buyout = 20 * 10 }, { itemID = 4231, count = 5, buyout = 5 * 10 } })
+      local rows = app:crateRanking()
+      assert.equal("Apprentice Fabrics", rows[1].crate.name)
+      assert.equal("Apprentice Herbs", rows[2].crate.name)
+    end)
+  end)
+
   describe("track record", function()
     it("tags trades with the deal shown for that item", function()
       app.lastOpportunities = {

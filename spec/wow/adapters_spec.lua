@@ -833,6 +833,38 @@ describe("WoW adapters", function()
       end)
     end)
 
+    describe("waylaid crates", function()
+      local function lines(fill)
+        return ns.Tooltip.itemLines(1, 1, {
+          info = function() return nil end,
+          options = function() return {} end,
+          best = function() return nil end,
+          crate = function() return fill end,
+        })
+      end
+      local crate = { name = "Apprentice Herbs", favor = 5 }
+
+      it("shows the cheapest bundle, its cost per Favor and the others", function()
+        local out = lines({ crate = crate, cheapest = { qty = 10, name = "Earthroot", cost = 400, perFavor = 80 },
+          bundles = {
+            { qty = 10, name = "Earthroot", cost = 400, perFavor = 80 },
+            { qty = 20, name = "Peacebloom", cost = 600, perFavor = 120, estimate = true },
+            { qty = 10, name = "Mageroyal" },
+          } })
+        assert.same({ "Cheapest fill: 10 Earthroot", "4s" }, { out[1][1], out[1][2] })
+        assert.same({ 0.35, 0.9, 0.4 }, out[1][3])
+        assert.same({ "Merchant's Favor", "5 (80c each)" }, out[2])
+        assert.same({ "  10 Earthroot", "4s" }, { out[3][1], out[3][2] })
+        assert.same({ "  20 Peacebloom", "~6s" }, { out[4][1], out[4][2] })
+        assert.same({ "  10 Mageroyal", "no price yet" }, { out[5][1], out[5][2] })
+      end)
+
+      it("says when no bundle has a price yet", function()
+        local out = lines({ crate = crate, bundles = { { qty = 10, name = "Earthroot" } } })
+        assert.same({ "Cheapest fill", "scan the AH first" }, { out[1][1], out[1][2] })
+      end)
+    end)
+
     it("shows nothing for items with no data", function()
       local lines = ns.Tooltip.itemLines(1, 1, {
         info = function() return nil end,

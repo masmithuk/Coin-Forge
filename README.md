@@ -20,6 +20,7 @@ name; the slash command is now `/cforge`.*
 | **Out in the world** | A coin and value over nameplates of mobs worth farming, plus "loot per kill", "skinning per corpse" and best drops in the mob's tooltip. Veins and herbs show their value per gather and yields. |
 | **Vendors** | Items a vendor sells for less than the AH pays glow green, with the profit shown underneath. |
 | **Item tooltips** | AH value, lowest listing, vendor price and the **best thing to do** with the item. **Turn into** shows what it can be crafted or converted into with a single ingredient (ore into bars, cloth into bandages, essences), valued per item, with the gain or loss in green or red. Characters with Enchanting also see a disenchant estimate with the likely materials at their latest AH price (from your last scan or search), and the skill needed if yours is too low. |
+| **Waylaid Crates** | Hover a crate to see the cheapest bundle to fill it at your AH's prices, its cost per Merchant's Favor, and every other bundle's cost. `/cforge crates` ranks the crates your level can fill by cost per Favor. |
 | **Home screen** | Opened from the minimap coin or `/cforge`: status, a getting-started checklist, best deals, best mobs, best nodes to gather, your track record, gold per hour and a short guide. |
 | **Track record** | Follows the deals you buy and the auctions you post until they sell or expire, and shows predicted vs actual profit for each kind of suggestion. |
 
@@ -160,6 +161,7 @@ Some details:
 | `/cforge` | Open or close the home screen |
 | `/cforge mobs` | List the 10 best mobs you've farmed |
 | `/cforge ah reset` | Put the auction house window back where Blizzard places it (drag it, or the Coin Forge panel, to move both) |
+| `/cforge crates [all]` | Cheapest Waylaid Crates to fill for Merchant's Favor at your level (`all`: every level) |
 | `/cforge bags` | Show what the Sell tab finds in each bag |
 | `/cforge history` | Show the track record: predicted vs actual for each kind of suggestion |
 | `/cforge history clear [days]` | Clear finished rounds, or only those older than `[days]`. Totals are kept |

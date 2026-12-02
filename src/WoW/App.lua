@@ -395,6 +395,36 @@ function App:craftRows(opts)
   return ns.Crafting.evaluateAll(self:recipes(opts), ctx)
 end
 
+-- Waylaid Crates --------------------------------------------------------------
+
+--- What buying `qty` of an item costs at the AH you're at: walked through the
+--- scanned listings, else today's price (or market value) times qty, flagged
+--- as an estimate. Returns nil when the item has never been priced.
+function App:crateCostFn()
+  local key = self:market()
+  local result = self.scanner.lastResult
+  local listings = result and result.marketKey == key and result.listings or {}
+  return function(itemID, qty)
+    local cost = ns.WaylaidCrates.buyCost(listings[itemID], qty)
+    if cost then return cost end
+    local unit = self:currentPrice(itemID, key)
+    if unit then return unit * qty, true end
+  end
+end
+
+--- The bundles that fill a Waylaid Crate item, cheapest first, or nil if the
+--- item isn't a crate.
+function App:crateFill(itemID)
+  local crate = ns.WaylaidCrates.byName(ns.ItemInfo.name(itemID))
+  if not crate then return nil end
+  return ns.WaylaidCrates.evaluate(crate, self:crateCostFn())
+end
+
+--- Every crate with its cheapest bundle, cheapest Merchant's Favor first.
+function App:crateRanking(opts)
+  return ns.WaylaidCrates.rank(self:crateCostFn(), opts)
+end
+
 -- Selling ---------------------------------------------------------------------
 
 --- Suggested price for an item from bags. `listings` are live search results;
