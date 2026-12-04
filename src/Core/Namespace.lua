@@ -6,7 +6,7 @@ local addonName, ns = ...
 
 ns.name = addonName
 ns.Data = ns.Data or {}
-ns.version = "0.8.0"
+ns.version = "0.9.0"
 
 --- True for values the game hides from addons (for example unit names and
 --- GUIDs inside instances on newer clients). They can be passed along but not

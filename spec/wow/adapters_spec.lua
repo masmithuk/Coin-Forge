@@ -886,6 +886,31 @@ describe("WoW adapters", function()
       assert.matches("Runecloth", lines[2][1])
     end)
 
+    it("shows valuable drops with their chance and worth, without repeating best drops", function()
+      local names = { [10] = "Runecloth", [20] = "Pattern: Robe", [30] = "Black Pearl" }
+      local lines = ns.Tooltip.unitLines(500, {
+        expected = function() return 2500, 40 end,
+        topDrops = function() return { { itemID = 10, perKill = 0.25, value = 2000 },
+          { itemID = 30, perKill = 0.1, value = 1500 } } end,
+        valuableDrops = function() return { { itemID = 20, perKill = 0.025, each = 120000 },
+          { itemID = 30, perKill = 0.1, each = 15000 } } end,
+        nameOf = function(id) return names[id] end,
+      })
+      assert.equal("Valuable drops", lines[4][1])
+      assert.same({ "  Pattern: Robe 3%", "12g each" }, { lines[5][1], lines[5][2] })
+      assert.equal(5, #lines)
+    end)
+
+    it("shows rare drops under 1% as <1%", function()
+      local lines = ns.Tooltip.unitLines(500, {
+        expected = function() return 2500, 300 end,
+        topDrops = function() return {} end,
+        valuableDrops = function() return { { itemID = 20, perKill = 1 / 300, each = 120000 } } end,
+        nameOf = function() return "Pattern: Robe" end,
+      })
+      assert.equal("  Pattern: Robe <1%", lines[3][1])
+    end)
+
     it("shows skinning separately from the kill's loot", function()
       local base = {
         expected = function() return 2500, 12 end,

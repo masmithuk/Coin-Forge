@@ -45,7 +45,7 @@ tested without the game, and the parts that touch the game stay small.
 | `Crafting` | Recipe cost, revenue, profit, margin |
 | `Refining` | Single-ingredient recipes and conversions an item can become, valued per input item |
 | `Appraisal` | Auction / vendor / disenchant value of an item and the best action |
-| `LootDB` | Kills, coin and drops per NPC, plus skinning per corpse; expected value per kill |
+| `LootDB` | Kills, coin and drops per NPC, plus skinning per corpse; expected value per kill; valuable (expensive) drops with chance per kill |
 | `GatherDB` | Gathers and yields per vein/herb name; value per gather, best nodes |
 | `History` | Per-market trade log (buy/post/sold/expired/vendorSale) replayed into rounds (FIFO by item); predicted vs actual summary, weekly totals, clearing that folds into totals, tidy advice |
 | `Opportunities` | Deal finders over current listings (see below) |

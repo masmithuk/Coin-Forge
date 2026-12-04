@@ -17,7 +17,7 @@ name; the slash command is now `/cforge`.*
 | **Crafting** | Profit or loss of every recipe your characters have learned, at today's prices. Tick **Show unlearned** to also see recipes nobody has learned yet (usually ones above your skill) and whether they'd be worth learning. |
 | **Selling** | A Sell tab listing everything in your bags you can auction, most valuable first. Click one: price, quantity and duration are set up for you (all editable), then one click on **Post**. |
 | **Conversions** | Every essence combine (3 lesser → 1 greater) and split (1 greater → 3 lesser), with live profit or loss. No profession needed. |
-| **Out in the world** | A coin and value over nameplates of mobs worth farming, plus "loot per kill", "skinning per corpse" and best drops in the mob's tooltip. Veins and herbs show their value per gather and yields. |
+| **Out in the world** | A coin and value over nameplates of mobs worth farming, plus "loot per kill", "skinning per corpse" and best drops in the mob's tooltip. **Valuable drops** lists the expensive items a mob has dropped for you (1g or more each by default), with the chance per kill, even when they're too rare to raise its value per kill. Veins and herbs show their value per gather and yields. |
 | **Vendors** | Items a vendor sells for less than the AH pays glow green, with the profit shown underneath. |
 | **Item tooltips** | AH value, lowest listing, vendor price and the **best thing to do** with the item. **Turn into** shows what it can be crafted or converted into with a single ingredient (ore into bars, cloth into bandages, essences), valued per item, with the gain or loss in green or red. Characters with Enchanting also see a disenchant estimate with the likely materials at their latest AH price (from your last scan or search), and the skill needed if yours is too low. |
 | **Waylaid Crates** | Hover a crate to see the cheapest bundle to fill it at your AH's prices, its cost per Merchant's Favor, and every other bundle's cost. `/cforge crates` ranks the crates your level can fill by cost per Favor. |
@@ -179,6 +179,7 @@ Some details:
 | `flipDiscount` | 30% | How far under market value a listing must be to count as a flip |
 | `minHistoryDays` | 2 | Days of price history needed before a value is trusted |
 | `mobMinValue` | 50s | Loot value per kill needed for a nameplate coin |
+| `valuableDrop` | 1g | Item value at which a mob's drop is listed under Valuable drops in its tooltip |
 | `mobMinKills` | 5 | Kills recorded before a mob's value is trusted |
 | `historyDays` | 30 | Days of price snapshots kept |
 | `undercut` | 1c | How much to undercut the cheapest competitor by |

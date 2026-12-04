@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 (2026-12-04)
+
+- **Valuable drops on mob tooltips.** Hover a mob you've looted and Coin Forge now lists the expensive items
+  it has dropped for you, with the chance per kill and what one is worth. For example:
+  "Pattern: Red Woolen Bag 2%  6g each".
+  - Rare drops add little to "loot per kill", so they were often missing from the best drops. Now they
+    show whenever they're worth 1g or more each (up to three, priciest first).
+  - Chances come from your own kills across all your characters, so they get more accurate the more you
+    farm. Very rare drops show as `<1%`.
+  - Change the threshold with `/cforge config valuableDrop 5g`.
+
 ## 0.8.0 (2026-12-02)
 
 - **Waylaid Crates.** Hover a crate (for example *Waylaid Crate: Apprentice Herbs*) to see the cheapest

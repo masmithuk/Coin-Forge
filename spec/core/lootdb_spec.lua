@@ -58,6 +58,28 @@ describe("LootDB", function()
     assert.same({ itemID = 11, perKill = 2, value = 100 }, drops[2])
   end)
 
+  describe("valuable drops", function()
+    local prices = { [10] = 50000, [11] = 50, [12] = 20000, [13] = 10000 }
+    local function priceOf(id) return prices[id] or 0 end
+
+    it("lists drops worth at least the threshold each, priciest first, with drop chance", function()
+      loot:record(1, "a", { { itemID = 11, qty = 5 }, { itemID = 12, qty = 1 } }, 0)
+      for i = 1, 19 do loot:record(1, "k" .. i, { { itemID = 11, qty = 5 } }, 0) end
+      loot:record(1, "z", { { itemID = 10, qty = 1 } }, 0)
+      -- 21 kills: item 10 once, item 12 once, cheap item 11 every time
+      local list = loot:valuableDrops(1, priceOf, 20000, 3)
+      assert.equal(2, #list)
+      assert.same({ itemID = 10, perKill = 1 / 21, each = 50000 }, list[1])
+      assert.equal(12, list[2].itemID)
+    end)
+
+    it("keeps to the limit and skips mobs never killed", function()
+      loot:record(1, "a", { { itemID = 10, qty = 1 }, { itemID = 12, qty = 1 }, { itemID = 13, qty = 1 } }, 0)
+      assert.equal(2, #loot:valuableDrops(1, priceOf, 10000, 2))
+      assert.same({}, loot:valuableDrops(999, priceOf, 10000, 2))
+    end)
+  end)
+
   describe("skinning", function()
     it("keeps skinning loot apart from the kill's loot, without counting another kill", function()
       loot:record(100, "a", { { itemID = 10, qty = 1 } }, 50)

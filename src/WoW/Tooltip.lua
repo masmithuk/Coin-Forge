@@ -122,13 +122,43 @@ local function dropLines(lines, drops, per, nameOf)
   end
 end
 
+local GOLD = { 1, 0.82, 0 }
+
+-- Chance per kill for a valuable drop: "<1%" rather than a misleading "0%".
+local function chanceText(per)
+  if per < 0.005 then return "<1%" end
+  return rateText(per)
+end
+
+--- Appends "Valuable drops": expensive items this mob has dropped, with the
+--- chance per kill and what one is worth. Items already listed above are skipped.
+local function valuableLines(lines, valuable, shown, nameOf)
+  local rows = {}
+  for _, drop in ipairs(valuable or {}) do
+    if not shown[drop.itemID] then
+      rows[#rows + 1] = { "  " .. (nameOf(drop.itemID) or "?") .. " " .. chanceText(drop.perKill),
+        ns.Money.short(drop.each) .. " each", GOLD }
+    end
+  end
+  if #rows == 0 then return end
+  lines[#lines + 1] = { "Valuable drops", "" }
+  for _, row in ipairs(rows) do lines[#lines + 1] = row end
+end
+
 --- @param deps { expected(npcID) -> ev, kills (loot only); topDrops(npcID); nameOf(itemID);
+---   valuableDrops(npcID) -> list of { itemID, perKill, each } (optional);
 ---   skinning(npcID) -> { ev, count, canDo, drops } or nil (optional) }
 function Tooltip.unitLines(npcID, deps)
   local ev, kills = deps.expected(npcID)
   if not ev then return {} end
   local lines = { { "Loot per kill", ("%s (%d kills)"):format(ns.Money.short(ev), kills) } }
-  dropLines(lines, deps.topDrops(npcID), "perKill", deps.nameOf)
+  local top = deps.topDrops(npcID)
+  dropLines(lines, top, "perKill", deps.nameOf)
+  if deps.valuableDrops then
+    local shown = {}
+    for _, drop in ipairs(top) do shown[drop.itemID] = true end
+    valuableLines(lines, deps.valuableDrops(npcID), shown, deps.nameOf)
+  end
   local skin = deps.skinning and deps.skinning(npcID)
   if skin then
     local label = skin.canDo and "Skinning per corpse" or "Skinning per corpse (needs Skinning)"

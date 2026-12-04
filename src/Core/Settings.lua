@@ -15,6 +15,7 @@ local schema = {
   minHistoryDays  = { default = 2,     kind = "number", help = "Days of price history needed before trusting a value" },
   mobMinValue     = { default = 5000,  kind = "money",  help = "Expected loot value per kill to highlight a mob" },
   mobMinKills     = { default = 5,     kind = "number", help = "Kills recorded before a mob's value is trusted" },
+  valuableDrop    = { default = 10000, kind = "money",  help = "Item value that lists a drop under Valuable drops" },
   historyDays     = { default = 30,    kind = "number", help = "Days of price snapshots to keep" },
   undercut        = { default = 1,     kind = "money",  help = "How much to undercut the cheapest listing by" },
   sellFloor       = { default = 0.60,  kind = "ratio",  help = "Never follow prices below this share of normal" },

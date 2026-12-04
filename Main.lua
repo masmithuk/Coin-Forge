@@ -221,6 +221,9 @@ local function start()
       topDrops = function(npcID)
         return app.loot:topDrops(npcID, function(id) return app:valueOf(id) end, 3)
       end,
+      valuableDrops = function(npcID)
+        return app.loot:valuableDrops(npcID, function(id) return app:valueOf(id) end, app.settings.valuableDrop, 3)
+      end,
       skinning = function(npcID) return app:mobSkinning(npcID) end,
       nameOf = ns.ItemInfo.name,
     },

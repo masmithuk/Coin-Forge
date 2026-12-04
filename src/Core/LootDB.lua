@@ -125,6 +125,24 @@ function LootDB:topMobs(valueOf, minKills, limit, opts)
   return list
 end
 
+--- A mob's drops worth at least `minEach` per item, priciest first, with the
+--- chance per kill. Rare but expensive drops (a pattern, a gem) add little
+--- to the value per kill, so `topDrops` can miss them; this lists them anyway.
+--- @param valueOf function(itemID) -> copper per item
+--- @return list of { itemID, perKill, each }
+function LootDB:valuableDrops(npcID, valueOf, minEach, limit)
+  local m = self.db.mobs[npcID]
+  if not m or m.kills == 0 then return {} end
+  local list = {}
+  for itemID, qty in pairs(m.drops) do
+    local each = valueOf(itemID)
+    if each >= minEach then list[#list + 1] = { itemID = itemID, perKill = qty / m.kills, each = each } end
+  end
+  table.sort(list, function(a, b) return a.each > b.each end)
+  while #list > limit do table.remove(list) end
+  return list
+end
+
 --- A mob's drops ordered by value contributed per kill.
 function LootDB:topDrops(npcID, valueOf, limit)
   local m = self.db.mobs[npcID]
