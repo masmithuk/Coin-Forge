@@ -9,6 +9,7 @@
 --   Track record   how Coin Forge's suggestions you acted on turned out, with a
 --                  hint (and a Clear button) once the log gets big or old
 --   This session   gold per hour
+--   Sales          last 7 days: best items, best profit per item, best hour
 --   What it does   one line per feature
 local _, ns = ...
 
@@ -175,6 +176,14 @@ function HomeScreen:Render()
     y = y + 28
   elseif self.clearButton then
     self.clearButton:Hide()
+  end
+
+  local week = app:salesReport(ns.SalesModel.since("week", app.clock()))
+  if week.count > 0 then
+    heading("Sales in the last 7 days")
+    add(ns.SalesModel.footer(week))
+    for _, line in ipairs(ns.SalesModel.summaryLines(week, ns.ItemInfo.name)) do add(line) end
+    add("Every sale is listed in the Sales tab beside the auction house, or type /cforge sales.", nil, C.muted)
   end
 
   heading("What it does")

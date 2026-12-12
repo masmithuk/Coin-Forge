@@ -117,6 +117,23 @@ function App:clearHistory(days)
   return self:book():clear(days, self:historyOpts())
 end
 
+-- Sales ---------------------------------------------------------------------
+
+--- Every sale at the auction house you're at, newest first, with what you paid.
+function App:sales()
+  return ns.Sales.rows(self:book().data.entries, self:historyOpts())
+end
+
+--- Local hour of a time, for profit by hour of the day.
+function App.hourOf(t)
+  return tonumber(date("%H", t))
+end
+
+--- Best items, best profit per item and profit by hour since `since` (nil = all).
+function App:salesReport(since, rows)
+  return ns.Sales.report(rows or self:sales(), { hourOf = App.hourOf, since = since })
+end
+
 --- The most profitable deal of these kinds for an item in the last results.
 function App:dealFor(itemID, kinds)
   local wanted = {}

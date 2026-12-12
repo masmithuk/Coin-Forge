@@ -1,6 +1,6 @@
 -- AuctionPanel: the Coin Forge panel docked to the right of the auction house.
 --
--- Two views, Deals and Crafting, chosen with text tabs. The only button is
+-- Views (Deals, Crafting, Sell, Conversions, Sales) are chosen with text tabs. The only button is
 -- Scan. Clicking any row searches for that item in Blizzard's Buy tab right
 -- next to it, so buying always goes through the normal, safe Blizzard UI.
 local _, ns = ...
@@ -36,6 +36,17 @@ local CONVERSION_COLUMNS = {
   { key = "profit", title = "Profit", min = 64, weight = 1, priority = 1, justify = "RIGHT" },
 }
 
+local SALE_COLUMNS = {
+  { key = "name", title = "Item", min = 110, weight = 4, priority = 1 },
+  { key = "cost", title = "Bought for", min = 64, weight = 1, priority = 2, justify = "RIGHT" },
+  { key = "net", title = "After the cut", min = 70, weight = 1, priority = 3, justify = "RIGHT" },
+  { key = "profit", title = "Profit", min = 64, weight = 1, priority = 1, justify = "RIGHT" },
+  { key = "when", title = "When", min = 52, weight = 0, priority = 4, justify = "RIGHT" },
+}
+
+local SALES_HELP = "What you sold, what you paid for it, and what made the most: best items and best hours."
+local HOUR_STRIP_HEIGHT = 28
+
 local CONVERSION_HELP = "Every essence combine and split, profitable or not. No profession needed."
 
 local CRAFT_HELP ="Profit or loss of every recipe your characters know, at today's market prices."
@@ -63,6 +74,7 @@ function AuctionPanel.new(app)
   self.store = app.db.ui.auctionPanel or {}
   app.db.ui.auctionPanel = self.store
   self.onlyCanDo = self.store.onlyCanDo == true
+  self.salesPeriod = self.store.salesPeriod or "week"
   app.events:on("scanStarted", function() self:UpdateStatus() end)
   app.events:on("scanProgress", function(done, total) self:UpdateStatus(done, total) end)
   app.events:on("scanFailed", function(reason)
@@ -213,6 +225,19 @@ function AuctionPanel:Build(anchor)
     emptyText = function() return "No conversions defined." end,
   })
 
+  self.salesList = W.list(f, {
+    columns = SALE_COLUMNS,
+    cells = function(r) return ns.SalesModel.cells(r, itemName, self.app.clock()) end,
+    color = function(r)
+      if not r.profit then return { cost = C.muted, profit = C.muted } end
+      return { profit = r.profit >= 0 and C.good or C.bad }
+    end,
+    onClick = function(r) AuctionPanel.search(itemName(r.itemID)) end,
+    onEnter = function(row, r) self:SaleTooltip(row, r) end,
+    emptyText = function() return ns.SalesModel.emptyText(self.salesPeriod) end,
+  })
+  self:BuildHourStrip(f)
+
   self.sell = ns.SellView.new(self.app, f)
 
   self.footer = W.text(f, "GameFontHighlightSmall", C.muted)
@@ -229,10 +254,17 @@ end
 
 function AuctionPanel:LayoutLists()
   if self.sell then self.sell:SetArea(self.filterTabs, self.frame) end
-  for _, list in ipairs({ self.deals, self.crafts, self.convs }) do
+  for _, list in ipairs({ self.deals, self.crafts, self.convs, self.salesList }) do
     list:ClearAllPoints()
-    list:SetPoint("TOPLEFT", self.filterTabs, "BOTTOMLEFT", 0, -4)
+    local top = list == self.salesList and -(8 + HOUR_STRIP_HEIGHT) or -4
+    list:SetPoint("TOPLEFT", self.filterTabs, "BOTTOMLEFT", 0, top)
     list:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -8, 26)
+  end
+  if self.hourStrip then
+    self.hourStrip:ClearAllPoints()
+    self.hourStrip:SetPoint("TOPLEFT", self.filterTabs, "BOTTOMLEFT", 4, -4)
+    self.hourStrip:SetPoint("RIGHT", self.frame, "RIGHT", -12, 0)
+    self:DrawHourBars()
   end
 end
 
@@ -274,6 +306,9 @@ end
 function AuctionPanel:SetFilter(kind)
   if self.view == "deals" then self.kind = kind
   elseif self.view == "crafting" then self.profession = kind
+  elseif self.view == "sales" then
+    self.salesPeriod = kind
+    self.store.salesPeriod = kind
   else self.convFilter = kind end
   self:Refresh()
 end
@@ -343,12 +378,15 @@ function AuctionPanel:Refresh()
     { kind = "crafting", label = "Crafting", help = CRAFT_HELP },
     { kind = "sell", label = "Sell", help = "Everything in your bags, priced to sell. Pick one, check it, Post." },
     { kind = "conversions", label = "Conversions", help = CONVERSION_HELP },
+    { kind = "sales", label = "Sales", help = SALES_HELP },
   }, self.view)
 
   self.deals:SetShown(self.view == "deals")
   self.crafts:SetShown(self.view == "crafting")
   self.convs:SetShown(self.view == "conversions")
   self.sell:SetShown(self.view == "sell")
+  self.salesList:SetShown(self.view == "sales")
+  self.hourStrip:SetShown(self.view == "sales")
   local filterable = self.view == "deals" or self.view == "crafting"
   self.canDo:SetShown(filterable) -- everyone can convert and sell
   self.canDoLabel:SetShown(filterable)
@@ -371,6 +409,8 @@ function AuctionPanel:Refresh()
     self.footer:SetText(PM.footer(self.app.lastOpportunities, { kind = self.kind, onlyCanDo = self.onlyCanDo }))
   elseif self.view == "crafting" then
     self:RefreshCrafts()
+  elseif self.view == "sales" then
+    self:RefreshSales()
   elseif self.view == "sell" then
     self.filterTabs:SetTabs({}, nil)
     self.footer:SetText("Prices skip bait and price wars. Gear is buyout-only, so nobody wins it with a low bid.")
@@ -378,6 +418,100 @@ function AuctionPanel:Refresh()
     self:RefreshConversions()
   end
   self:LayoutLists()
+end
+
+-- Sales ----------------------------------------------------------------------------
+
+function AuctionPanel:BuildHourStrip(f)
+  local strip = CreateFrame("Frame", nil, f)
+  strip:SetHeight(HOUR_STRIP_HEIGHT)
+  strip:EnableMouse(true)
+  strip.base = strip:CreateTexture(nil, "BACKGROUND")
+  strip.base:SetColorTexture(1, 1, 1, 0.08)
+  strip.base:SetPoint("BOTTOMLEFT")
+  strip.base:SetPoint("BOTTOMRIGHT")
+  strip.base:SetHeight(1)
+  strip.bars = {}
+  for h = 1, 24 do
+    local bar = strip:CreateTexture(nil, "ARTWORK")
+    bar:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 0.85)
+    strip.bars[h] = bar
+  end
+  strip:SetScript("OnEnter", function(s) self:HourTooltip(s) end)
+  strip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  strip:Hide()
+  self.hourStrip = strip
+end
+
+--- Sizes the 24 hour bars to the strip's width and the current report.
+function AuctionPanel:DrawHourBars()
+  local strip, rep = self.hourStrip, self.salesReport
+  if not (strip and rep) then return end
+  local heights = ns.SalesModel.bars(rep)
+  local gap = 2
+  local width = math.max(24, strip:GetWidth())
+  local barW = math.max(1, (width - gap * 23) / 24)
+  for h, bar in ipairs(strip.bars) do
+    bar:ClearAllPoints()
+    bar:SetPoint("BOTTOMLEFT", strip, "BOTTOMLEFT", (h - 1) * (barW + gap), 1)
+    bar:SetWidth(barW)
+    local height = heights[h] * (HOUR_STRIP_HEIGHT - 2)
+    bar:SetHeight(math.max(1, height))
+    bar:SetShown(height > 0)
+  end
+end
+
+function AuctionPanel:RefreshSales()
+  local app = self.app
+  local tabs = {}
+  for _, p in ipairs(ns.SalesModel.PERIODS) do tabs[#tabs + 1] = { kind = p.kind, label = p.label, help = p.help } end
+  self.filterTabs:SetTabs(tabs, self.salesPeriod)
+  local since = ns.SalesModel.since(self.salesPeriod, app.clock())
+  local all, shown = app:sales(), {}
+  for _, r in ipairs(all) do
+    if not since or r.t >= since then shown[#shown + 1] = r end
+  end
+  self.salesReport = app:salesReport(since, shown)
+  self.salesList:SetItems(shown)
+  self:DrawHourBars()
+  local rep = self.salesReport
+  local text = rep.count > 0 and ns.SalesModel.footer(rep) or ""
+  local best = rep.best[1]
+  if best then text = text .. (" Best: %s."):format(itemName(best.itemID) or "?") end
+  self.footer:SetText(text)
+end
+
+function AuctionPanel:HourTooltip(owner)
+  local rep = self.salesReport
+  GameTooltip:SetOwner(owner, "ANCHOR_BOTTOM")
+  GameTooltip:SetText("Profit by hour of the day", 1, 1, 1)
+  GameTooltip:AddLine("Bars run from 00:00 to 23:00, by when each sale happened.", 0.8, 0.8, 0.8, true)
+  local lines = rep and ns.SalesModel.summaryLines(rep, itemName) or {}
+  if #lines == 0 then
+    GameTooltip:AddLine("Nothing yet: profit shows once something you bought sells.", 0.6, 0.6, 0.6, true)
+  end
+  for _, line in ipairs(lines) do GameTooltip:AddLine(line, C.gold[1], C.gold[2], C.gold[3], true) end
+  GameTooltip:Show()
+end
+
+function AuctionPanel:SaleTooltip(row, r)
+  local SM = ns.SalesModel
+  GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+  if GameTooltip.SetItemByID then GameTooltip:SetItemByID(r.itemID) end
+  GameTooltip:AddLine(" ")
+  GameTooltip:AddDoubleLine("Sold", r.qty .. ", " .. SM.ago(r.t, self.app.clock()), 0.8, 0.8, 0.8, 1, 1, 1)
+  GameTooltip:AddDoubleLine("After the AH cut", Money.short(r.net), 0.8, 0.8, 0.8, 1, 1, 1)
+  if r.boughtQty > 0 then
+    GameTooltip:AddDoubleLine(("Bought %d for"):format(r.boughtQty), Money.short(r.cost), 0.8, 0.8, 0.8, 1, 1, 1)
+    GameTooltip:AddDoubleLine("Profit", SM.signed(r.profit), 0.8, 0.8, 0.8, C.gold[1], C.gold[2], C.gold[3])
+    GameTooltip:AddDoubleLine("Each", Money.short(math.floor(r.profit / r.boughtQty)), 0.8, 0.8, 0.8, 1, 1, 1)
+  end
+  if r.boughtQty < r.qty then
+    GameTooltip:AddLine(("%d you didn't buy (looted, gathered or crafted), so they have no cost."):format(
+      r.qty - r.boughtQty), 0.6, 0.6, 0.6, true)
+  end
+  GameTooltip:AddLine("Click to search for it", 0.5, 0.5, 0.5)
+  GameTooltip:Show()
 end
 
 function AuctionPanel:RefreshConversions()

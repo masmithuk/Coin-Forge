@@ -41,6 +41,9 @@ function HomeModel.features()
     { title = "Track record",
       text = "Buys from deals and Sell tab posts are followed until they sell or expire, so you can see "
         .. "what each kind of suggestion really made. Type /cforge history." },
+    { title = "Sales and flips",
+      text = "The Sales tab lists every sale: what you paid, what you got after the cut and the profit, plus "
+        .. "your best items and the hours you sell best. Type /cforge sales." },
     { title = "Session tracker",
       text = "Gold per hour from coin and loot since you logged in. Type /cforge reset to start over." },
   }

@@ -49,6 +49,7 @@ local function printHelp()
   p("  /cforge minimap - show or hide the minimap button")
   p("  /cforge config - list settings, /cforge config <name> <value> to change one")
   p("  /cforge history - how the suggestions you acted on turned out")
+  p("  /cforge sales [day|week|month|all] - recent sales: paid, after the cut, profit; best items and hour")
   p("  /cforge bags - what the Sell tab finds in each bag")
   p("  /cforge crates [all] - cheapest Waylaid Crates to fill for Merchant's Favor (all = every level)")
   p("  /cforge ah reset - put the auction house window back where Blizzard places it")
@@ -106,6 +107,28 @@ local function history(args)
   if advice then p(ns.HomeModel.tidyText(advice) .. " Type /cforge history clear 30.") end
 end
 
+local SALES_SHOWN = 10
+
+local function printSales(args)
+  local p, SM = ns.Api.print, ns.SalesModel
+  local kind = args[1] or "week"
+  if kind ~= "all" and not SM.since(kind, 0) then return p("Usage: /cforge sales [day|week|month|all]") end
+  local now = app.clock()
+  local since = SM.since(kind, now)
+  local rows = {}
+  for _, r in ipairs(app:sales()) do
+    if not since or r.t >= since then rows[#rows + 1] = r end
+  end
+  if #rows == 0 then return p((SM.emptyText(kind):gsub("\n", " "))) end
+  local rep = app:salesReport(since, rows)
+  p(SM.footer(rep))
+  for _, line in ipairs(SM.summaryLines(rep, ns.ItemInfo.name)) do p(line) end
+  for i = 1, math.min(SALES_SHOWN, #rows) do
+    local c = SM.cells(rows[i], ns.ItemInfo.name, now)
+    p(("%s: paid %s, got %s, profit %s (%s)"):format(c.name, c.cost, c.net, c.profit, c.when))
+  end
+end
+
 local CRATES_SHOWN = 10
 
 local function printCrates(args)
@@ -130,6 +153,7 @@ local function setupCommands()
     config = printConfig,
     mobs = printMobs,
     history = history,
+    sales = printSales,
     crates = printCrates,
     ah = function(args)
       if args[1] ~= "reset" then return ns.Api.print("Drag the auction house window or the Coin Forge panel"

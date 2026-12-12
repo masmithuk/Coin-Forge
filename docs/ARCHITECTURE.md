@@ -48,13 +48,14 @@ tested without the game, and the parts that touch the game stay small.
 | `LootDB` | Kills, coin and drops per NPC, plus skinning per corpse; expected value per kill; valuable (expensive) drops with chance per kill |
 | `GatherDB` | Gathers and yields per vein/herb name; value per gather, best nodes |
 | `History` | Per-market trade log (buy/post/sold/expired/vendorSale) replayed into rounds (FIFO by item); predicted vs actual summary, weekly totals, clearing that folds into totals, tidy advice |
+| `Sales` | Every sale in the `History` log as a row (bought for, after the cut, profit; buys paired oldest first), and a report: best items by total and per item, profit by hour of day |
 | `Opportunities` | Deal finders over current listings (see below) |
 | `SellPricing` | Suggested posting price: own listings, bait, price wars, undercut, vendor check |
 | `VendorAnalysis` | Which merchant items are worth more on the AH |
 | `WaylaidCrates` | Cheapest bundle to fill each Waylaid Crate (from `Data/WaylaidCrates`), crates ranked by cost per Merchant's Favor |
 | `Session` | Gold per hour |
 | `Commands` | `/cforge` parsing and routing |
-| `PanelModel`, `HomeModel` | Text and filtering for the UI, kept testable |
+| `PanelModel`, `HomeModel`, `SalesModel` | Text and filtering for the UI, kept testable (`SalesModel`: sale cells, periods, summary lines, hour bars) |
 | `Layout` | Responsive maths: column widths and hiding, rows that fit |
 
 ### WoW adapters (`src/WoW`, tested against a fake client in `spec/wow`)
@@ -83,10 +84,10 @@ tested without the game, and the parts that touch the game stay small.
 | Module | Screen |
 |---|---|
 | `Widgets` | Window, resize grip, wrapping tab bar, virtual list with responsive columns |
-| `AuctionPanel` | Docked beside the AH: Deals and Crafting views |
+| `AuctionPanel` | Docked beside the AH: Deals, Crafting, Conversions and Sales views (Sales has a profit-by-hour strip) |
 | `SellView` | Sell tab: bag item list plus editable price, quantity and duration, and the Post button |
 | `MerchantOverlay` | Green glow and profit on vendor items, one summary strip |
-| `HomeScreen` | Status, checklist, best deals and mobs, session, feature guide |
+| `HomeScreen` | Status, checklist, best deals and mobs, track record, last 7 days of sales, session, feature guide |
 | `MinimapButton` | Coin on the minimap with an explanatory tooltip; draggable |
 
 ## Data flow of a scan
@@ -115,7 +116,9 @@ CoinForgeDB = {
   lastDeals = { [marketKey] = top 5 deals from that AH's last scan, for the home screen },
   listings = { [marketKey] = { marketKey, time, items = { [itemID] = "price:count,..." } } },
   scanner = { byRealm = { [realm] = last scan start } },  -- 15-minute cooldown per realm
-  ui = { home = {geometry}, auctionPanel = {geometry, onlyCanDo}, minimap = { angle }, welcomed = true },
+  history = { [marketKey] = { entries = { {e, id, q, p, t, ...} }, weekly = {...}, mail = {...} } },
+  -- trade log for the track record and the Sales tab (History.lua)
+  ui = { home = {geometry}, auctionPanel = {geometry, onlyCanDo, salesPeriod}, minimap = { angle }, welcomed = true },
 }
 ```
 

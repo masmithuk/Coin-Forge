@@ -117,6 +117,62 @@ describe("UI smoke test", function()
     assert.matches("Usage", printed[#printed])
   end)
 
+  it("lists sales with what you paid, best items and the best hour", function()
+    local printed = {}
+    _G.DEFAULT_CHAT_FRAME.AddMessage = function(_, msg) printed[#printed + 1] = msg end
+    _G.SlashCmdList.COINFORGE("sales")
+    assert.matches("No sales", printed[#printed])
+
+    -- buy 5 on the AH, post them, then the sale mail arrives
+    ns.app.trades:buy(4306, 5, 50, ns.TradeRecorder.AH_KINDS)
+    ns.app:book():post(4306, 5, 90, nil, 0)
+    _G.GetInboxNumItems = function() return 1 end
+    _G.GetInboxHeaderInfo = function() return nil, nil, "AH", "Sold", 0, 0, 30 end
+    _G.GetInboxInvoiceInfo = function() return "seller", "Item 4306", "x", 450, 0, 0, 22, 0, 0, 0, 5 end
+    fire("MAIL_INBOX_UPDATE")
+
+    printed = {}
+    _G.SlashCmdList.COINFORGE("sales")
+    local all = table.concat(printed, "\n")
+    assert.matches("5 x Item 4306", all)
+    assert.matches("Best items: Item 4306 %+1s 78c", all) -- 428 back - 250 paid
+    assert.matches("Best hour: %d%d:00", all)
+    _G.SlashCmdList.COINFORGE("sales all")
+    _G.SlashCmdList.COINFORGE("sales soon")
+    assert.matches("Usage", printed[#printed])
+
+    -- home screen section
+    _G.SlashCmdList.COINFORGE("")
+    _G.CoinForgeHome:Fire("OnShow")
+    local shown = false
+    for _, f in ipairs(env.__created) do
+      if f.shown and type(f.text) == "string" and f.text:match("^Best items") then shown = true end
+    end
+    assert.is_true(shown, "expected the Sales section on the home screen")
+
+    -- Sales view in the auction house panel
+    fire("AUCTION_HOUSE_SHOW")
+    local function clickTab(kind)
+      for _, f in ipairs(env.__created) do
+        if f.kind == kind and f.scripts.OnClick then f:Fire("OnClick") return true end
+      end
+      return false
+    end
+    assert.is_true(clickTab("sales"))
+    local salesList
+    for _, f in ipairs(env.__created) do
+      if f.header and f.items and f.items[1] and f.items[1].boughtQty then salesList = f end
+    end
+    assert.is_not_nil(salesList, "expected the sales list")
+    assert.equal(1, #salesList.items)
+    assert.is_true(clickTab("all"))
+    assert.is_true(clickTab("day"))
+    local panel = _G.CoinForgeAuctionPanel
+    panel:SetSize(320, 300)
+    panel:Fire("OnSizeChanged")
+    assert.is_true(clickTab("deals"))
+  end)
+
   it("lists the cheapest Waylaid Crates to fill", function()
     local printed = {}
     _G.DEFAULT_CHAT_FRAME.AddMessage = function(_, msg) printed[#printed + 1] = msg end

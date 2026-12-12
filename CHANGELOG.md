@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.0 (2026-12-12)
+
+- **Sales tab: see what your flips really made.** A new Sales tab beside the auction house lists every sale
+  with what you paid, what you got after the AH cut and the profit. For example:
+  "512 x Thick Leather  bought for 25g 17s  after the cut 29g 13s  profit +3g 96s".
+  - **Best items** ranks what made you the most in total, and **best profit per item** what made the most
+    on each one ("Heavy Leather 1s 24c each").
+  - A bar for each hour of the day shows when your profit comes in, and hovering it names your **best hour**
+    ("19:00 to 20:00, +49g 3s"), so you know when to post.
+  - Every buy counts, not just Coin Forge's deals. Items you looted or crafted show no cost.
+  - Pick 24 hours, 7 days, 30 days or all. The home screen shows the last 7 days.
+- New `/cforge sales` command prints your recent sales and best items in chat. Add `day`, `month` or `all`
+  to change the period.
+
 ## 0.9.0 (2026-12-04)
 
 - **Valuable drops on mob tooltips.** Hover a mob you've looted and Coin Forge now lists the expensive items

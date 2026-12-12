@@ -21,7 +21,8 @@ name; the slash command is now `/cforge`.*
 | **Vendors** | Items a vendor sells for less than the AH pays glow green, with the profit shown underneath. |
 | **Item tooltips** | AH value, lowest listing, vendor price and the **best thing to do** with the item. **Turn into** shows what it can be crafted or converted into with a single ingredient (ore into bars, cloth into bandages, essences), valued per item, with the gain or loss in green or red. Characters with Enchanting also see a disenchant estimate with the likely materials at their latest AH price (from your last scan or search), and the skill needed if yours is too low. |
 | **Waylaid Crates** | Hover a crate to see the cheapest bundle to fill it at your AH's prices, its cost per Merchant's Favor, and every other bundle's cost. `/cforge crates` ranks the crates your level can fill by cost per Favor. |
-| **Home screen** | Opened from the minimap coin or `/cforge`: status, a getting-started checklist, best deals, best mobs, best nodes to gather, your track record, gold per hour and a short guide. |
+| **Sales** | A Sales tab beside the AH lists every sale: what you paid, what you got after the cut and the profit. It ranks your best items by total profit and by profit per item, and shows profit by hour of the day so you know when to post. |
+| **Home screen** | Opened from the minimap coin or `/cforge`: status, a getting-started checklist, best deals, best mobs, best nodes to gather, your track record, last week's sales, gold per hour and a short guide. |
 | **Track record** | Follows the deals you buy and the auctions you post until they sell or expire, and shows predicted vs actual profit for each kind of suggestion. |
 
 Coin Forge never buys, posts or clicks for you. Every purchase goes through Blizzard's own UI.
@@ -154,6 +155,33 @@ Some details:
 - The detailed log is in your SavedVariables file (`WTF\Account\<account>\SavedVariables\CoinForge.lua`,
   under `history`) if you want to dig into it.
 
+## Sales
+
+Open the **Sales** tab on the Coin Forge panel at any auction house. It's built from the same log as the
+track record, so it starts filling as soon as things you posted sell (open the sale mail to record them).
+
+| Column | Meaning |
+| --- | --- |
+| Item | How many sold together, and what (`140 x Silk Cloth`) |
+| Bought for | What you paid for those units, matched to your buys of that item oldest first. Every AH and vendor buy counts, deal or not. `(5 of 20)` means only 5 of them were bought |
+| After the cut | What the sale paid you, from the sale mail |
+| Profit | After the cut minus bought for, on the bought share only. Items you looted, gathered or crafted have no cost, so they show `-` |
+| When | How long ago it sold |
+
+Above the list, a bar for each hour of the day (00:00 to 23:00) shows when your profit came in. Hover it for
+the summary:
+
+- **Best items**: most total profit, for example "Thick Leather +123g 81s".
+- **Best profit per item**: most profit on each one, for example "Heavy Leather 1s 24c each". Good to know
+  when your bag space or gold is limited.
+- **Best hour**: the hour of the day your sales made the most, for example "19:00 to 20:00, +49g 3s".
+
+The tabs above the list pick the period: 24 hours, 7 days (the default), 30 days or all. Click a sale to
+search for the item again. The home screen shows the last 7 days, and `/cforge sales` prints it in chat.
+
+Deposits aren't counted, because they come back when an auction sells. Clearing the track record also
+removes the cleared sales from this list.
+
 ## Commands
 
 | Command | Does |
@@ -164,6 +192,7 @@ Some details:
 | `/cforge crates [all]` | Cheapest Waylaid Crates to fill for Merchant's Favor at your level (`all`: every level) |
 | `/cforge bags` | Show what the Sell tab finds in each bag |
 | `/cforge history` | Show the track record: predicted vs actual for each kind of suggestion |
+| `/cforge sales [day\|week\|month\|all]` | Recent sales (last 7 days by default) with what you paid, what you got and the profit, plus your best items and best hour |
 | `/cforge history clear [days]` | Clear finished rounds, or only those older than `[days]`. Totals are kept |
 | `/cforge reset` | Start a new farming session |
 | `/cforge skills` | Show the professions Coin Forge has detected on this character |
@@ -193,8 +222,9 @@ Some details:
 
 ## Known limitations
 
-- **Track record only sees what happens with the addon loaded.** Sales are counted when you open the sale
-  mail. Trades made before installing 0.7.0, or with the addon turned off, aren't in it.
+- **Track record and Sales only see what happens with the addon loaded.** Sales are counted when you open
+  the sale mail. Trades made before installing 0.7.0, or with the addon turned off, aren't in them, so items
+  bought before then show no cost in the Sales tab.
 - **English client names.** Profession names and the neutral-town names are matched in English (enUS/enGB).
 - **Item variants.** Items with random suffixes ("of the Bear", for example) share one price per item.
 - **Collapsed profession categories** in the classic profession window hide their recipes from the recorder.
