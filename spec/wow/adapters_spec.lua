@@ -901,6 +901,18 @@ describe("WoW adapters", function()
       assert.equal(5, #lines)
     end)
 
+    it("shows a chance for every listed drop, <1% for the very rare", function()
+      local names = { [10] = "Linen Cloth", [11] = "Lucky Charm" }
+      local lines = ns.Tooltip.unitLines(500, {
+        expected = function() return 100, 300 end,
+        topDrops = function() return { { itemID = 10, perKill = 0.6, value = 60 },
+          { itemID = 11, perKill = 1 / 300, value = 3 } } end,
+        nameOf = function(id) return names[id] end,
+      })
+      assert.same({ "  Linen Cloth 60%", "60c" }, { lines[2][1], lines[2][2] })
+      assert.equal("  Lucky Charm <1%", lines[3][1])
+    end)
+
     it("shows rare drops under 1% as <1%", function()
       local lines = ns.Tooltip.unitLines(500, {
         expected = function() return 2500, 300 end,

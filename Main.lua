@@ -243,7 +243,7 @@ local function start()
     unit = {
       expected = function(npcID) return app:mobLootValue(npcID) end,
       topDrops = function(npcID)
-        return app.loot:topDrops(npcID, function(id) return app:valueOf(id) end, 3)
+        return app.loot:topDrops(npcID, function(id) return app:valueOf(id) end, app.settings.mobDropRows)
       end,
       valuableDrops = function(npcID)
         return app.loot:valuableDrops(npcID, function(id) return app:valueOf(id) end, app.settings.valuableDrop, 3)

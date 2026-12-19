@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0 (2026-12-19)
+
+- **See what a mob can drop, and how often.** Hover a mob you've looted and "Loot per kill" now lists up to
+  eight of its drops, each with the chance per kill and what it's worth, instead of just the best three.
+  For example: "Linen Cloth 60%  6s", "Lucky Charm <1%  3c".
+  - Chances come from your own kills across all your characters, so they sharpen the more you farm.
+    Very rare drops show as `<1%` rather than 0%.
+  - Show more or fewer with `/cforge config mobDropRows 12`.
+
 ## 0.10.0 (2026-12-12)
 
 - **Sales tab: see what your flips really made.** A new Sales tab beside the auction house lists every sale

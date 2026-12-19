@@ -115,20 +115,20 @@ local function rateText(per)
   return ("x%.1f"):format(per)
 end
 
+-- Chance per kill for a drop: "<1%" rather than a misleading "0%".
+local function chanceText(per)
+  if per < 0.005 then return "<1%" end
+  return rateText(per)
+end
+
 local function dropLines(lines, drops, per, nameOf)
   for _, drop in ipairs(drops) do
-    lines[#lines + 1] = { "  " .. (nameOf(drop.itemID) or "?") .. " " .. rateText(drop[per]),
+    lines[#lines + 1] = { "  " .. (nameOf(drop.itemID) or "?") .. " " .. chanceText(drop[per]),
       ns.Money.short(drop.value) }
   end
 end
 
 local GOLD = { 1, 0.82, 0 }
-
--- Chance per kill for a valuable drop: "<1%" rather than a misleading "0%".
-local function chanceText(per)
-  if per < 0.005 then return "<1%" end
-  return rateText(per)
-end
 
 --- Appends "Valuable drops": expensive items this mob has dropped, with the
 --- chance per kill and what one is worth. Items already listed above are skipped.
